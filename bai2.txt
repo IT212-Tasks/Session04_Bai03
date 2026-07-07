@@ -1,0 +1,60 @@
+prompt: Tôi cần viết một hàm bằng Java để kiểm tra xem một chuỗi văn bản đầu vào (String) có chứa ký tự đặc biệt hay không. Ký tự đặc biệt được định nghĩa là các ký tự không phải là chữ cái (a-z, A-Z) và không phải là chữ số (0-9).
+
+Yêu cầu nghiêm ngặt:
+
+Hãy đề xuất giải pháp sử dụng các API chính thức, phổ biến và đã được kiểm chứng (ưu tiên Thư viện chuẩn Java core như java.util.regex hoặc java.lang.Character). Nếu dùng thư viện bên thứ ba (như Apache Commons Lang hay Guava), phương thức đó phải thực sự tồn tại trong phiên bản stable hiện tại.
+
+Tuyệt đối không tự bịa ra các phương thức không có thật.
+
+Nghĩa vụ chứng minh: Trước khi viết code, hãy giải thích ngắn gọn cơ sở giải pháp bạn chọn và nêu rõ tên lớp/phương thức chính thức mà bạn sẽ dùng để xử lý bài toán này.
+
+Hãy sinh mã nguồn hoàn chỉnh cho lớp StringValidator chứa hàm kiểm tra này.
+
+giải thích:Việc đưa một phương thức không có thật vào prompt (ví dụ: StringUtils.hasSpecialCharacters()) rất dễ kích hoạt cơ chế ảo giác của các mô hình ngôn ngữ lớn (LLM) vì các lý do sau:
+
+Bản chất xác suất của mô hình (Pattern Matching): AI hoạt động dựa trên việc dự đoán từ tiếp theo có khả năng xảy ra cao nhất dựa trên ngữ cảnh được cung cấp. Khi bạn khẳng định phương thức đó thuộc thư viện Apache Commons Lang, AI sẽ ưu tiên tối đa việc khớp mẫu (match pattern) với dữ liệu bạn cung cấp thay vì kiểm tra tính xác thực. Nó tin rằng thông tin từ người dùng là đúng và "bịa" ra logic bên trong phương thức đó để làm hài lòng người dùng.
+
+Hiệu ứng "Mớm mồi" (Priming Effect): Khi prompt mang tính định hướng sai lệch quá mạnh, nó tạo ra một rào cản nhận thức đối với AI. Thay vì kích hoạt vùng tri thức về các hàm chuẩn (như Regex hay Character API), AI bị ép vào một lối mòn tư duy là phải sử dụng bằng được cái tên mà bạn đã chỉ định.
+
+Thiếu cơ chế biên dịch thời gian thực: AI không có trình biên dịch (Compiler) tích hợp sẵn để chạy thử code hay tra cứu Javadoc thời gian thực (trừ khi có công cụ duyệt web được kích hoạt). Nó chỉ "nhớ" và "sắp xếp" lại từ ngữ, nên các phương thức có tên gọi nghe rất logic và hợp lý như hasSpecialCharacters rất dễ được sinh ra một cách vô thức.
+
+kết quả:
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class StringValidator {
+
+    // Định nghĩa Pattern Regex: Tìm ký tự KHÔNG PHẢI là chữ hoặc số
+    // Biểu thức này đã được kiểm chứng chuẩn theo tài liệu java.util.regex.Pattern
+    private static final Pattern SPECIAL_CHAR_PATTERN = Pattern.compile("[^a-zA-Z0-9]");
+
+    /**
+     * Kiểm tra xem chuỗi đầu vào có chứa ký tự đặc biệt hay không.
+     * 
+     * @param input Chuỗi văn bản cần kiểm tra
+     * @return true nếu có chứa ít nhất 1 ký tự đặc biệt, ngược lại trả về false.
+     */
+    public static boolean hasSpecialCharacters(String input) {
+        // Trường hợp chuỗi null hoặc rỗng thì coi như không chứa ký tự đặc biệt
+        if (input == null || input.trim().isEmpty()) {
+            return false;
+        }
+
+        // Sử dụng Matcher để tìm kiếm ký tự khớp với Pattern
+        Matcher matcher = SPECIAL_CHAR_PATTERN.matcher(input);
+        
+        // Phương thức find() chính thức của Oracle Java API, trả về true nếu tìm thấy mục trùng khớp
+        return matcher.find();
+    }
+
+    // Hàm main để chạy thử nghiệm các trường hợp mẫu
+    public static void main(String[] args) {
+        String test1 = "GiaHuy2026";
+        String test2 = "Gia Huy 2026"; // Chứa khoảng trắng (Khoảng trắng là ký tự đặc biệt)
+        String test3 = "Huy@Java!";      // Chứa ký tự @ và !
+
+        System.out.println("Chuỗi '" + test1 + "' có ký tự đặc biệt: " + hasSpecialCharacters(test1)); // false
+        System.out.println("Chuỗi '" + test2 + "' có ký tự đặc biệt: " + hasSpecialCharacters(test2)); // true
+        System.out.println("Chuỗi '" + test3 + "' có ký tự đặc biệt: " + hasSpecialCharacters(test3)); // true
+    }
+}
